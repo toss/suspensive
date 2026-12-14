@@ -21,3 +21,11 @@ const PostRefreshButton = () => {
     </QueryClientConsumer>
   );
 }
+
+const WithoutContext = () => <QueryClientConsumer>{(queryClient) => null}</QueryClientConsumer>
+
+const WithSpreadProps = (props) => (
+  <QueryClientConsumer {...props} queryClient={queryClient}>
+    {(queryClient) => null}
+  </QueryClientConsumer>
+)
