@@ -45,3 +45,5 @@ const params = {
   networkMode: 'always',
 };
 const options8 = queryOptions(params);
+
+const options9 = queryOptions();
