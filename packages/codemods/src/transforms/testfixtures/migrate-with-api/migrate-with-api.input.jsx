@@ -1,4 +1,4 @@
-import { wrap } from '@suspensive/react'
+import { Suspense, wrap } from '@suspensive/react'
 import { useSuspenseQuery } from '@suspensive/react-query'
 
 export const Case1 = wrap
@@ -39,3 +39,7 @@ export const Case3 = wrap
     })
     return <>{query.data.text}</>
   })
+
+emitter.on('change', () => {})
+
+window.history.on('popstate', () => {})
