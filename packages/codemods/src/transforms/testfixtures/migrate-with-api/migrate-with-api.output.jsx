@@ -1,4 +1,4 @@
-import { ErrorBoundaryGroup, ErrorBoundary, Suspense } from '@suspensive/react';
+import { Suspense, ErrorBoundaryGroup, ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@suspensive/react-query'
 
 export const Case1 = ErrorBoundaryGroup.with({ blockOutside: false }, ErrorBoundary.with({
@@ -30,3 +30,7 @@ export const Case3 = Suspense.with({}, (_props) => {
     })
     return <>{query.data.text}</>
   })
+
+emitter.on('change', () => {})
+
+window.history.on('popstate', () => {})
