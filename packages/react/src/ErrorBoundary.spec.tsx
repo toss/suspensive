@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { type ComponentRef, createElement, createRef } from 'react'
+import { type ComponentRef, createElement, createRef, memo } from 'react'
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary'
 import {
   ErrorBoundary,
@@ -646,6 +646,38 @@ describe('useErrorBoundary', () => {
         </ErrorBoundary>
       )
     ).toThrow(SuspensiveError)
+  })
+
+  it('should not re-render React.memo-wrapped consumers when ErrorBoundary re-renders without error state change', () => {
+    const renderCount = vi.fn()
+
+    const MemoChild = memo(() => {
+      useErrorBoundary()
+      renderCount()
+      return <span>{TEXT}</span>
+    })
+
+    const { rerender } = render(
+      <ErrorBoundary fallback={FALLBACK}>
+        <MemoChild />
+      </ErrorBoundary>
+    )
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
+
+    // Force re-render of ErrorBoundary without any error state change
+    rerender(
+      <ErrorBoundary fallback={FALLBACK}>
+        <MemoChild />
+      </ErrorBoundary>
+    )
+
+    // Without the fix, BaseErrorBoundary.render() creates a new Context value object on every
+    // render (`{ ...this.state, reset: this.reset }`), causing React to propagate the Context
+    // update to all subscribers — bypassing React.memo and triggering a re-render.
+    // With the fix, the Context value reference is stable when error state hasn't changed,
+    // so React.memo correctly prevents the unnecessary re-render.
+    expect(renderCount).toHaveBeenCalledTimes(1)
   })
 })
 
