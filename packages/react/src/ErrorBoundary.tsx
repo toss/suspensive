@@ -153,6 +153,11 @@ class BaseErrorBoundary<TShouldCatch extends ShouldCatch> extends Component<
 
   state = initialErrorBoundaryState
 
+  // Cache the context value to avoid creating a new object on every render.
+  // A new value is only computed when the error state actually changes,
+  // preventing unnecessary re-renders of ErrorBoundaryContext consumers.
+  private contextValueCache: (ErrorBoundaryHandle & ErrorBoundaryState) | null = null
+
   componentDidUpdate(prevProps: ErrorBoundaryProps<TShouldCatch>, prevState: ErrorBoundaryState) {
     const { isError } = this.state
     const { resetKeys } = this.props
@@ -168,6 +173,19 @@ class BaseErrorBoundary<TShouldCatch extends ShouldCatch> extends Component<
   reset = () => {
     this.props.onReset?.()
     this.setState(initialErrorBoundaryState)
+  }
+
+  private getContextValue(): ErrorBoundaryHandle & ErrorBoundaryState {
+    const { isError, error } = this.state
+    if (
+      this.contextValueCache === null ||
+      this.contextValueCache.isError !== isError ||
+      this.contextValueCache.error !== error
+    ) {
+      this.contextValueCache = { ...this.state, reset: this.reset }
+      return this.contextValueCache
+    }
+    return this.contextValueCache
   }
 
   render() {
@@ -203,9 +221,7 @@ class BaseErrorBoundary<TShouldCatch extends ShouldCatch> extends Component<
     }
 
     return (
-      <ErrorBoundaryContext.Provider value={{ ...this.state, reset: this.reset }}>
-        {childrenOrFallback}
-      </ErrorBoundaryContext.Provider>
+      <ErrorBoundaryContext.Provider value={this.getContextValue()}>{childrenOrFallback}</ErrorBoundaryContext.Provider>
     )
   }
 }
